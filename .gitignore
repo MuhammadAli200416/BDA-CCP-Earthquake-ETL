@@ -1,0 +1,20 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Downloaded installers, logs and intermediate files (re-created by the notebooks)
+downloads/
+logs/
+staging/
+raw_data/geonames.db
+
+# Assignment brief from the course (not ours to publish)
+CCP-BDA-Fall26-*.pdf
+
+# Unused helper (replaced by capture_cells_edge.py)
+scripts/capture_notebook_screens.py
+
+# Word lock files
+~$*

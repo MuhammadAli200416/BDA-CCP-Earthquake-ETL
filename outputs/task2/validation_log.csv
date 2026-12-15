@@ -1,0 +1,5 @@
+source,records_in,removed_bad_coordinates,removed_bad_time,flag_negative_depth,flag_depth_out_of_range,flag_zero_depth,flag_missing_depth,flag_invalid_magnitude,flag_missing_magnitude,flag_partial_time,records_out
+usgs,7217,0,0,0,0,0,0,0,0,0,7217
+kaggle,23412,0,0,3,0,170,0,0,0,0,23412
+emsc,3413,0,0,0,0,1,0,0,0,0,3413
+noaa,2525,0,0,0,0,10,41,0,11,25,2525

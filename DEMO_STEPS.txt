@@ -1,0 +1,33 @@
+BDA CCP - how to show the project again (after a restart or closing the laptop)
+================================================================================
+
+1. Start Hadoop
+   Double-click  D:\PROJECTS\BDA_CCP\start_demo.cmd
+   - It starts HDFS (NameNode, DataNode) and YARN (ResourceManager, NodeManager).
+   - Four small minimised windows appear. Leave them open.
+   - When it finishes, it opens the two web pages below and says "Hadoop is running".
+
+2. Web pages to show
+   - HDFS:  http://localhost:9870   -> Utilities > Browse the file system > /bda_ccp
+                                       (click a file to see its blocks and replication)
+            Datanodes tab           -> the live DataNode, capacity and usage
+   - YARN:  http://localhost:8088   -> the earthquakes_per_year jobs (SUCCEEDED);
+                                       click one to see its counters and logs
+
+3. Notebooks (VS Code, open the folder D:\PROJECTS\BDA_CCP, kernel "Python (BDA_CCP)", click Run All)
+   01_extraction             Task 1  read the 5 sources
+   02_transform              Task 2  clean and standardise
+   03_consolidate_load       Task 3  merge and load into SQLite
+   04_spark_processing       Task 4  Spark  -> while it runs, open http://localhost:4040 (Spark UI:
+                                               Jobs, Stages, SQL tabs). The page closes when the notebook ends.
+   05_hadoop_hdfs_mapreduce_yarn     HDFS commands and a new MapReduce job on YARN (needs step 1)
+   06_analysis_trends        Task 5  trends and charts
+   Notebooks 04 and 05 need Hadoop running (step 1). 01, 02, 03 and 06 work without it.
+
+4. Stop everything when finished
+   Double-click  D:\PROJECTS\BDA_CCP\stop_demo.cmd
+
+Useful terminal commands (in a Command Prompt, after step 1):
+   set PATH=C:\Java\jdk\bin;C:\hadoop-3.3.6\bin;%PATH%
+   hdfs dfs -ls -R /bda_ccp
+   hdfs dfs -cat /bda_ccp/mapreduce/output_by_year/part-00000
