@@ -112,7 +112,7 @@ Pakistani provinces (Spark SQL):
 | Sindh | 52 | 5.4 | 15.1 | 2 | 0.0 |
 | Islamabad | 2 | 5.1 | 13.5 | 3 | 0.0 |
 
-Results were written as Parquet to HDFS and `outputs/spark/`. Pandas gave identical results (57 ms vs 1,664 ms for Spark on this small dataset).
+Results were written as Parquet to HDFS and `outputs/spark/`. Pandas gave identical results (about 20 ms vs about 1.5 s for Spark on this small dataset; timings vary per run).
 
 ### Hadoop: HDFS, YARN and MapReduce
 - HDFS stored `source_records.csv` (12.7 MB) as **4 blocks** of 4 MB; `hdfs fsck` reports it HEALTHY.

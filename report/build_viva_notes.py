@@ -141,7 +141,7 @@ bullet("**groupBy + agg + orderBy:** count, avg, max, sum per country, per class
 bullet("**Spark SQL:** registered a temp view and ran 4 queries: yearly trend, Pakistani provinces, strongest earthquake "
        "per country (ROW_NUMBER window function), events by hour.")
 bullet("**Save:** 5 result tables written as Parquet to HDFS and to outputs/spark.")
-bullet("**Pandas vs Spark:** same answer. On 31,753 rows pandas took 57 ms and Spark 1,664 ms, because Spark spends "
+bullet("**Pandas vs Spark:** same answer. On 31,753 rows pandas took about 20 ms and Spark about 1.5 s (varies per run), because Spark spends "
        "time planning and scheduling. Spark wins when data no longer fits on one machine.")
 
 doc.add_heading("Hadoop: HDFS, YARN, MapReduce (notebook 05)", 1)
