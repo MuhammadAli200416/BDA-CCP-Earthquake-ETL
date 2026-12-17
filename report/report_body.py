@@ -40,6 +40,19 @@ table(["#", "Source", "Format", "Link"], [
      "https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/search"),
 ], [0.7, 5.3, 2.8, 7.2], size=9)
 
+h = doc.add_heading("1.3 Pipeline overview", 2); h.paragraph_format.page_break_before = True
+para("The diagram shows how the data moves through the project, from the five raw sources to the final analysis. "
+     "Each dark band is one task and has its own notebook.")
+figure(str(BASE / "report" / "screenshots" / "pipeline.png"), "End-to-end ETL and big data pipeline of the project", 12.5)
+bullet("**Extract (Task 1):** each source is read with a method suited to its format, and the raw tables are saved unchanged.")
+bullet("**Transform (Task 2):** the four earthquake sources are cleaned and converted to one 49-column schema. "
+       "GeoNames is used as a lookup to add the nearest city and province.")
+bullet("**Consolidate and load (Task 3):** records of the same earthquake from different sources are matched and merged, "
+       "and the result is stored in SQLite and saved as CSV and Parquet.")
+bullet("**Process (Task 4 and Hadoop):** the files are copied into HDFS, processed in parallel by Spark and by a MapReduce "
+       "job that YARN runs, and both results are checked against pandas.")
+bullet("**Analyse (Task 5):** trends and patterns are charted and turned into recommendations.")
+
 # ======================================================= TASK 1
 doc.add_heading("2. Task 1: Data Extraction", 1)
 para("**Notebook:** notebooks/01_extraction.ipynb. The five sources differ in format and in how they are reached "
