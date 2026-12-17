@@ -1,6 +1,6 @@
 """Builds report/BDA_CCP_Report.docx. Re-run after each task; sections are added as tasks finish.
 Styling follows Ali's sample report: Times New Roman body, bold headings, teal header tables with
-light-blue banded rows, Arial info box on page 2. No page border (Ali adds it himself).
+light-blue banded rows, Arial info box on page 2. Page border as Ali added it in Word; page numbers from the body on.
 """
 from pathlib import Path
 from docx import Document
@@ -25,6 +25,15 @@ sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)          # A4, as the brief
 for side in ("left_margin", "right_margin"):
     setattr(sec, side, Cm(2.54))
 sec.top_margin, sec.bottom_margin = Cm(2.54), Cm(2.54)
+
+# Page border, exactly as Ali added it in Word (double line, 24 pt from the page edge)
+from docx.oxml import parse_xml
+sec._sectPr.find(qn("w:pgMar")).addnext(parse_xml(
+    '<w:pgBorders xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:offsetFrom="page">'
+    '<w:top w:val="thinThickSmallGap" w:sz="24" w:space="24" w:color="auto"/>'
+    '<w:left w:val="thinThickSmallGap" w:sz="24" w:space="24" w:color="auto"/>'
+    '<w:bottom w:val="thickThinSmallGap" w:sz="24" w:space="24" w:color="auto"/>'
+    '<w:right w:val="thickThinSmallGap" w:sz="24" w:space="24" w:color="auto"/></w:pgBorders>'))
 
 st = doc.styles["Normal"]
 st.font.name, st.font.size = BODY, Pt(11)
@@ -169,7 +178,8 @@ para("Big Data Analytics", bold=True, size=36, align=WD_ALIGN_PARAGRAPH.CENTER, 
 para("(CSC – 488)", bold=True, size=36, align=WD_ALIGN_PARAGRAPH.CENTER, after=18)
 para("CCP", bold=True, size=24, align=WD_ALIGN_PARAGRAPH.CENTER, after=18)
 para("Submitted To Miss Kubra Bashir", bold=True, size=20, align=WD_ALIGN_PARAGRAPH.CENTER, after=18)
-for line in ("Syed Muhammad Ali", "02-134232-062", "BSCS – 7A"):
+for line in ("Group members:", "Syed Muhammad Ali (02-134232-062)", "Khubaib Hassan (02-134232-083)",
+             "Muhammad Zyan (02-134232-032)", "BSCS – 7A"):
     para(line, bold=True, size=14, align=WD_ALIGN_PARAGRAPH.CENTER, after=6)
 page_break()
 
@@ -209,9 +219,29 @@ for tag, text in (("begin", None), (None, 'TOC \\o "1-2" \\h \\z \\u'), ("separa
     else:
         t = OxmlElement("w:t"); t.text = text; r._r.append(t)
 
+# ======================================================= PAGE NUMBERS
+# The title, instructions and contents pages are section 1 (no footer). The body is section 2, numbered from 1.
+from docx.enum.section import WD_SECTION
+body_sec = doc.add_section(WD_SECTION.NEW_PAGE)
+body_sec.footer.is_linked_to_previous = False
+fp = body_sec.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+fr = fp.add_run(); fr.font.name, fr.font.size = BODY, Pt(11)
+for tag, text in (("begin", None), (None, "PAGE"), ("separate", None), (None, "1"), ("end", None)):
+    if tag:
+        fc = OxmlElement("w:fldChar"); fc.set(qn("w:fldCharType"), tag); fr._r.append(fc)
+    elif text == "PAGE":
+        it = OxmlElement("w:instrText"); it.set(qn("xml:space"), "preserve"); it.text = " PAGE "; fr._r.append(it)
+    else:
+        t = OxmlElement("w:t"); t.text = text; fr._r.append(t)
+pg = OxmlElement("w:pgNumType"); pg.set(qn("w:start"), "1")
+_after = body_sec._sectPr.find(qn("w:pgBorders"))      # schema order: ... pgMar, (paperSrc, pgBorders, lnNumType), pgNumType, cols ...
+_after.addnext(pg)
+
 # ======================================================= BODY (each Heading 1 starts a new page)
 exec(open(BASE / "report" / "report_body.py", encoding="utf-8").read())
 
+import os
+OUT = Path(os.environ.get("REPORT_OUT", OUT))
 OUT.parent.mkdir(exist_ok=True)
 doc.save(OUT)
 print("saved", OUT)
