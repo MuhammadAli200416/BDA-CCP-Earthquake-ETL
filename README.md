@@ -7,8 +7,7 @@ An ETL pipeline that combines **five earthquake-related sources in five differen
 **31,753 unique earthquakes**. The dataset is loaded into SQLite, processed with **Apache Spark** on **HDFS** and a
 **MapReduce job on YARN**, and analysed for trends in earthquake frequency, depth and human impact.
 
-📄 **Full report:** [report/BDA_CCP_Report.pdf](report/BDA_CCP_Report.pdf) &nbsp;·&nbsp;
-📝 **Short notes per task:** [report/BDA_CCP_Viva_Notes.pdf](report/BDA_CCP_Viva_Notes.pdf)
+📄 **Full report:** [report/BDA_CCP_Report.pdf](report/BDA_CCP_Report.pdf)
 
 ---
 
@@ -169,7 +168,7 @@ and include depth and distance to cities in public alerts.
 | `raw_data/` | the source files as downloaded |
 | `database/` | `earthquakes.db` (SQLite) |
 | `outputs/` | consolidated dataset, Task 2 summaries, Spark results, MapReduce output, figures |
-| `report/` | report and viva notes (PDF and Word), screenshots, report builders |
+| `report/` | report (PDF and Word), screenshots, report builder |
 
 ## Running it
 

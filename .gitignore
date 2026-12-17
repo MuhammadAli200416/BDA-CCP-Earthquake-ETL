@@ -18,3 +18,7 @@ scripts/capture_notebook_screens.py
 
 # Word lock files
 ~$*
+
+# Personal viva notes (kept local only)
+report/BDA_CCP_Viva_Notes.*
+report/build_viva_notes.py
