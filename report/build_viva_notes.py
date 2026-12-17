@@ -108,9 +108,12 @@ bullet("**Timestamps:** USGS epoch milliseconds, Kaggle MM/DD/YYYY + time, EMSC 
        "converted to **UTC** and stored as ISO 8601 text as well.")
 bullet("**Units:** EMSC depth was in **metres**, so it was divided by 1000 to give km like the others.")
 bullet("**Categories:** 24 different spellings of magnitude type (mw, Mww, MB, mb, ...) were mapped to 6 labels "
-       "(Mw, mb, Ms, ML, Md, Other/Unknown).")
+       "(Mw, mb, Ms, ML, Md, Other/Unknown). The values were not converted between scales, because that needs "
+       "region-specific formulas.")
 bullet("**Validation:** latitude, longitude, time, depth and magnitude ranges were checked. Bad values were flagged "
        "or set to missing (3 negative Kaggle depths set to 0). **0 records had to be removed.**")
+bullet("**Zero depths:** a depth of exactly 0 km usually means the agency could not determine the depth, so these "
+       "records were kept but flagged (flag_zero_depth) as uncertain instead of being treated as real surface events.")
 bullet("**Feature engineering:** year, month, hour, decade, season, magnitude class, depth class (shallow <70 km, "
        "intermediate 70–300, deep >300), energy in joules (log10E = 1.5M + 4.8), in_study_region, and min-max scaled "
        "magnitude and depth.")
@@ -156,7 +159,7 @@ bullet("**MapReduce** (Hadoop Streaming, Python): the **mapper** reads each CSV 
 doc.add_heading("Task 5: Trends and Patterns (notebook 06)", 1)
 table(["Trend", "Finding"], [
     ("Over time", "about 244 earthquakes a year in the region, 16 of M5+. 2005 had 874 (3.6×) because of Kashmir aftershocks"),
-    ("Location and depth", "Afghanistan (Hindu Kush) has the most, but 80 % are deep (median 141 km). Pakistan's are 92 % shallow (median 10 km)"),
+    ("Location and depth", "Afghanistan (Hindu Kush) has the most, but 80 % are intermediate-depth, 70–300 km (median 141 km). Pakistan's are 92 % shallow (median 10 km)"),
     ("Gutenberg–Richter", "b = 1.08 (expected ≈ 1), so the merged data is consistent. About 1.7 M6+ per year, one M7+ about every 7 years"),
     ("Deaths", "Kashmir 2005 = about 92 % of Pakistan's earthquake deaths. Shallow M6–7 events are about 4× more likely to kill 100+"),
 ], [3.5, 13.0])
@@ -173,6 +176,12 @@ qa("How did you handle the different formats?",
 qa("How did you know two records were the same earthquake?",
    "Same time within 120 s, epicentres within 100 km and magnitudes within 1.0. Matching pairs were grouped with "
    "union-find, and the most reliable source supplied the values.")
+qa("Why those thresholds (120 s, 100 km, 1.0)?",
+   "Agencies report the same earthquake a few seconds and up to tens of km apart, and with different magnitude scales "
+   "(mb vs Mw). Two separate earthquakes within 2 minutes and 100 km of each other are rare.")
+qa("Why SQLite, and why keep the source_records table?",
+   "SQLite is a full SQL database in one file, with no server, readable from Python, Spark or any SQL tool. "
+   "source_records keeps every original row with event_id as a foreign key, so each merged event can be traced back.")
 qa("Why UTC?", "Sources used different time formats. UTC is a single, time-zone-free standard, so times can be compared and matched.")
 qa("Why did you not delete records with missing values?",
    "Deleting would lose real earthquakes. Values were flagged instead; missing deaths mean unknown, not zero.")
@@ -190,6 +199,9 @@ qa("What does HDFS do with a big file?",
 qa("What are the map, shuffle and reduce steps in your job?",
    "Map: each line becomes (year, magnitude, deaths). Shuffle: Hadoop groups all values of the same year together. "
    "Reduce: per year, count events and M5+, max and average magnitude, total deaths.")
+qa("Why does Pakistan have more deaths than Afghanistan, which has more earthquakes?",
+   "Afghanistan's Hindu Kush earthquakes are mostly intermediate-depth (median 141 km); Pakistan's are shallow "
+   "(median 10 km) and near towns. Shallow earthquakes shake the surface far harder.")
 qa("What is YARN?", "Hadoop's resource manager. It gives jobs containers of memory and CPU on the cluster nodes and tracks them.")
 qa("What is the b-value?",
    "The slope of the Gutenberg–Richter law. A b-value near 1 means each magnitude step is about 10 times rarer. "
