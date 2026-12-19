@@ -20,8 +20,8 @@ netstat -ano | findstr /R /C:":8088 .*LISTENING" >nul && (echo YARN ResourceMana
   timeout /t 10 /nobreak >nul )
 
 netstat -ano | findstr /R /C:":8042 .*LISTENING" >nul && (echo YARN NodeManager already running) || (
-  echo Starting YARN NodeManager through its admin scheduled task...
-  schtasks /run /tn "BDA_YARN_NodeManager" >nul )
+  echo Starting YARN NodeManager - click Yes on the Windows admin prompt...
+  powershell -NoProfile -Command "Start-Process cmd.exe -ArgumentList '/c','D:\PROJECTS\BDA_CCP\scripts\yarn_nodemanager_admin.cmd' -Verb RunAs -WindowStyle Minimized" )
 
 echo Waiting for HDFS to be ready...
 call hdfs dfsadmin -safemode wait

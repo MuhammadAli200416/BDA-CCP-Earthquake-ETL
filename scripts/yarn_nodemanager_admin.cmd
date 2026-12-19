@@ -1,5 +1,5 @@
 @echo off
-rem Starts the YARN NodeManager. Run by the scheduled task "BDA_YARN_NodeManager" (admin rights).
+rem Starts the YARN NodeManager. Started with admin rights by start_demo.cmd.
 set "JAVA_HOME=C:\Java\jdk"
 set "HADOOP_HOME=C:\hadoop-3.3.6"
 set "PATH=C:\Java\jdk\bin;C:\hadoop-3.3.6\bin;%PATH%"
